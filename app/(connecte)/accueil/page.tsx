@@ -4,6 +4,8 @@ import PageLarge from "@/components/PageLarge";
 import Plaque from "@/components/Plaque";
 import { compterAFaire } from "@/lib/a-faire";
 import { chargerNonLus } from "@/lib/conversations";
+import { avancement } from "@/lib/dossiers";
+import { chargerDossiers } from "@/lib/dossiers-secretariat";
 import { chargerFlotte, depuisQuand } from "@/lib/flotte";
 import { exigerPersonne } from "@/lib/session";
 
@@ -12,11 +14,15 @@ export const metadata: Metadata = { title: "Accueil · Double Commande" };
 export default async function PageAccueil() {
   const moi = await exigerPersonne();
   const secretariat = moi.role === "secretariat";
-  const [{ voitures, cartes }, aFaire, nonLusParConversation] = await Promise.all([
+  const [{ voitures, cartes }, aFaire, nonLusParConversation, dossiers] = await Promise.all([
     chargerFlotte(),
     secretariat ? compterAFaire() : 0,
     chargerNonLus(),
+    secretariat ? chargerDossiers() : [],
   ]);
+  const dossiersAVerifier = dossiers.filter(
+    (x) => avancement(x.dossier, x.pieces).aVerifier > 0,
+  ).length;
   const nonLus = [...nonLusParConversation.values()].reduce((a, b) => a + b, 0);
   const maVoiture = voitures.find((v) => v.pris_par === moi.id);
   const maCarte = cartes.find((c) => c.pris_par === moi.id);
@@ -80,6 +86,20 @@ export default async function PageAccueil() {
         </Link>
 
         {secretariat && (
+          <Link
+            href="/dossiers"
+            className={`carte carte-lien ${dossiersAVerifier > 0 ? "carte-alerte" : ""}`}
+          >
+            <h2>Dossiers des élèves</h2>
+            <p>
+              {dossiersAVerifier > 0
+                ? `${dossiersAVerifier} dossier${dossiersAVerifier > 1 ? "s" : ""} avec des pièces à vérifier.`
+                : "Envoyer un lien à un élève pour qu'il photographie ses documents."}
+            </p>
+          </Link>
+        )}
+
+        {secretariat && (
           <Link href="/moniteurs" className="carte carte-lien">
             <h2>Les moniteurs</h2>
             <p>Inviter un moniteur, lui envoyer un nouveau lien, supprimer son compte.</p>
@@ -96,6 +116,10 @@ export default async function PageAccueil() {
 
       <Link href="/mot-de-passe" className="bouton bouton-secondaire">
         Changer mon mot de passe
+      </Link>
+
+      <Link href="/confidentialite" className="lien-bouton">
+        Tes données et tes droits (RGPD)
       </Link>
 
       <p className="pied">Étape 7 sur 9 : l&apos;appli installée et les notifications.</p>

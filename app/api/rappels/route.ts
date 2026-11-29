@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { aujourdhui, joursEntre } from "@/lib/flotte";
+import { effacerVieuxDossiers } from "@/lib/dossiers-serveur";
 import { notifier, notificationsReglees, secretariatDe } from "@/lib/notifications";
 import { creerClientAdmin } from "@/lib/supabase/admin";
 
@@ -43,11 +44,19 @@ export async function GET(request: NextRequest) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ erreur: "Accès refusé." }, { status: 401 });
   }
+
+  // RGPD : on efface d'abord ce qui a dépassé sa durée de conservation
+  // (dossiers d'élèves et leurs photos, vieux messages et vieil historique).
+  const admin = creerClientAdmin();
+  const dossiersEfface = await effacerVieuxDossiers();
+  const { error: erreurPurge } = await admin.rpc("purger_anciennes_donnees");
+  if (erreurPurge) console.error("Effacement des anciennes données :", erreurPurge.message);
+
   if (!notificationsReglees) {
-    return NextResponse.json({ envoye: 0, raison: "Notifications pas encore réglées." });
+    return NextResponse.json({ envoye: 0, dossiersEfface, raison: "Notifications pas encore réglées." });
   }
 
-  const { data, error } = await creerClientAdmin()
+  const { data, error } = await admin
     .from("voitures")
     .select("auto_ecole_id, modele, controle_technique, fin_assurance, prochain_entretien");
   if (error) return NextResponse.json({ erreur: error.message }, { status: 500 });
@@ -77,5 +86,5 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  return NextResponse.json({ envoye: parEcole.size });
+  return NextResponse.json({ envoye: parEcole.size, dossiersEfface });
 }

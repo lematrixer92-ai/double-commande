@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import MessageFormulaire from "@/components/MessageFormulaire";
 import { inviterMoniteur } from "./actions";
-import PartageLien from "./PartageLien";
+import PartageLien from "@/components/PartageLien";
 
 export default function FormulaireInvitation() {
   const [champs, setChamps] = useState({ prenom: "", nom: "", email: "" });

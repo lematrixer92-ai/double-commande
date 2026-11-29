@@ -2,11 +2,23 @@
 
 import { useState } from "react";
 
-// Le lien à envoyer au moniteur, avec « Partager » (SMS, e-mail, WhatsApp...)
-// et « Copier ».
-export default function PartageLien({ lien, prenom }: { lien: string; prenom?: string }) {
+// Le lien à envoyer (au moniteur, ou à l'élève pour son dossier), avec
+// « Partager » (SMS, e-mail, WhatsApp...) et « Copier ».
+export default function PartageLien({
+  lien,
+  prenom,
+  texte: texteDonne,
+  aide,
+}: {
+  lien: string;
+  prenom?: string;
+  texte?: string;
+  aide?: string;
+}) {
   const [copie, setCopie] = useState(false);
-  const texte = `Bonjour${prenom ? ` ${prenom}` : ""}, voici ton lien pour te connecter à Double Commande (l'appli des voitures de l'auto-école) :`;
+  const texte =
+    texteDonne ??
+    `Bonjour${prenom ? ` ${prenom}` : ""}, voici ton lien pour te connecter à Double Commande (l'appli des voitures de l'auto-école) :`;
 
   async function partager() {
     try {
@@ -39,8 +51,8 @@ export default function PartageLien({ lien, prenom }: { lien: string; prenom?: s
         </button>
       </div>
       <p className="aide">
-        Le lien ne marche qu&apos;une fois et expire vite : envoie-le tout de
-        suite. S&apos;il ne marche plus, appuie sur « Nouveau lien ».
+        {aide ??
+          "Le lien ne marche qu'une fois et expire vite : envoie-le tout de suite. S'il ne marche plus, appuie sur « Nouveau lien »."}
       </p>
     </div>
   );
