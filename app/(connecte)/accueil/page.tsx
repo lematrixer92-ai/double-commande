@@ -6,6 +6,7 @@ import { compterAFaire } from "@/lib/a-faire";
 import { chargerNonLus } from "@/lib/conversations";
 import { avancement } from "@/lib/dossiers";
 import { chargerDossiers } from "@/lib/dossiers-secretariat";
+import { compterExamensEnAlerte } from "@/lib/examens-serveur";
 import { chargerFlotte, depuisQuand } from "@/lib/flotte";
 import { exigerPersonne } from "@/lib/session";
 
@@ -14,12 +15,15 @@ export const metadata: Metadata = { title: "Accueil · Double Commande" };
 export default async function PageAccueil() {
   const moi = await exigerPersonne();
   const secretariat = moi.role === "secretariat";
-  const [{ voitures, cartes }, aFaire, nonLusParConversation, dossiers] = await Promise.all([
-    chargerFlotte(),
-    secretariat ? compterAFaire() : 0,
-    chargerNonLus(),
-    secretariat ? chargerDossiers() : [],
-  ]);
+  const [{ voitures, cartes }, aFaireVoitures, nonLusParConversation, dossiers, examensEnAlerte] =
+    await Promise.all([
+      chargerFlotte(),
+      secretariat ? compterAFaire() : 0,
+      chargerNonLus(),
+      secretariat ? chargerDossiers() : [],
+      secretariat ? compterExamensEnAlerte() : 0,
+    ]);
+  const aFaire = aFaireVoitures + examensEnAlerte;
   const dossiersAVerifier = dossiers.filter(
     (x) => avancement(x.dossier, x.pieces).aVerifier > 0,
   ).length;
@@ -46,7 +50,7 @@ export default async function PageAccueil() {
             <p>
               {aFaire === 0
                 ? "Rien à faire : tout est en ordre."
-                : `${aFaire} chose${aFaire > 1 ? "s" : ""} à faire : voitures à vérifier, dates proches, plein, lavage.`}
+                : `${aFaire} chose${aFaire > 1 ? "s" : ""} à faire : voitures à vérifier, dates proches, plein, lavage, examens.`}
             </p>
           </Link>
         )}
@@ -84,6 +88,20 @@ export default async function PageAccueil() {
           <h2>Installer et notifications</h2>
           <p>Mettre l&apos;appli sur ton écran d&apos;accueil et recevoir les alertes.</p>
         </Link>
+
+        {secretariat && (
+          <Link
+            href="/examens"
+            className={`carte carte-lien ${examensEnAlerte > 0 ? "carte-alerte" : ""}`}
+          >
+            <h2>Examens de conduite</h2>
+            <p>
+              {examensEnAlerte > 0
+                ? `${examensEnAlerte} examen${examensEnAlerte > 1 ? "s" : ""} bientôt : heures pas payées ou pas saisies sur ENPC.`
+                : "Le planning des examens : date, lieu, élève, moniteur."}
+            </p>
+          </Link>
+        )}
 
         {secretariat && (
           <Link

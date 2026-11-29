@@ -252,6 +252,7 @@ a.bouton {
 }
 
 .champ input,
+.champ select,
 .champ textarea {
   min-height: var(--hauteur-bouton);
   padding: 0 14px;
@@ -270,6 +271,7 @@ a.bouton {
 }
 
 .champ input:focus,
+.champ select:focus,
 .champ textarea:focus {
   outline: none;
   border-color: var(--accent);
@@ -683,7 +685,8 @@ a.bouton {
   color: var(--texte-secondaire);
 }
 
-.etiquette-tache-indisponible { background: var(--erreur); border-color: var(--erreur); color: var(--blanc); }
+.etiquette-tache-indisponible,
+.etiquette-tache-examen { background: var(--erreur); border-color: var(--erreur); color: var(--blanc); }
 .etiquette-tache-a_verifier,
 .etiquette-tache-plein { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 .etiquette-tache-controle_technique,
@@ -1233,4 +1236,103 @@ a.bouton {
   padding-left: 20px;
   display: grid;
   gap: 8px;
+}
+
+/* Le planning des examens */
+.champs-cote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.choix-colonne label {
+  flex-basis: 100%;
+}
+
+.examen-jour + .examen-jour {
+  margin-top: 16px;
+}
+
+.examen-jour h3 {
+  margin: 12px 0 0;
+  font-size: 1rem;
+}
+
+.examen-jour h3 .aide {
+  font-weight: 400;
+}
+
+.examen-haut {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.examen-heure {
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--principale);
+  color: var(--sur-principale);
+  font-weight: 700;
+  text-align: center;
+}
+
+.examen-infos {
+  display: grid;
+  gap: 2px;
+}
+
+.carte .examen-note {
+  color: var(--texte-secondaire);
+  font-style: italic;
+}
+
+.examen-alerte {
+  border-left: 4px solid var(--erreur);
+  padding-left: 10px;
+}
+
+.carte .examen-manque {
+  margin: 0;
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.case-examen {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 160px;
+}
+
+.case-bouton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  color: var(--texte);
+  border: 2px solid var(--bordure);
+}
+
+.case-marque {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--bordure);
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.case-cochee {
+  border-color: var(--accent);
+}
+
+.case-cochee .case-marque {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--sur-accent);
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { JOURS_APRES_COMPLET, JOURS_SANS_ACTIVITE } from "@/lib/dossiers";
+import { JOURS_CONSERVATION_EXAMEN } from "@/lib/examens";
 
 export const metadata: Metadata = { title: "Tes données · Double Commande" };
 
@@ -89,6 +90,17 @@ export default function PageConfidentialite() {
           {JOURS_APRES_COMPLET} jours après que ton dossier est complet, ou après{" "}
           {JOURS_SANS_ACTIVITE} jours sans nouvelle pièce. Le secrétariat peut
           aussi les effacer tout de suite, à ta demande.
+        </p>
+      </section>
+
+      <section className="carte">
+        <h2>Pour les élèves : le planning des examens</h2>
+        <p>
+          Pour organiser ton examen de conduite, le secrétariat note ton nom, la
+          date, l&apos;heure et le lieu de l&apos;examen, le moniteur qui
+          t&apos;accompagne, et deux cases : tes heures sont-elles payées, et
+          déclarées sur ENPC. Seul le secrétariat voit ce planning. Chaque examen
+          est effacé automatiquement {JOURS_CONSERVATION_EXAMEN} jours après sa date.
         </p>
       </section>
 
