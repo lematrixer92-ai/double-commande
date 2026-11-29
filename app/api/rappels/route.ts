@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { aujourdhui, joursEntre } from "@/lib/flotte";
 import { effacerVieuxDossiers } from "@/lib/dossiers-serveur";
+import { JOURS_CONSERVATION_EXAMEN, manques } from "@/lib/examens";
 import { notifier, notificationsReglees, secretariatDe } from "@/lib/notifications";
 import { creerClientAdmin } from "@/lib/supabase/admin";
 
@@ -13,6 +14,9 @@ import { creerClientAdmin } from "@/lib/supabase/admin";
   Pour ne pas déranger tous les jours pendant 30 jours, on prévient le
   secrétariat 30 jours avant, 7 jours avant, la veille et le jour même,
   puis chaque semaine tant que la date est dépassée.
+
+  Examens de conduite : on prévient 7 jours avant et la veille s'il manque
+  le paiement des heures ou leur saisie sur ENPC.
 */
 
 export const dynamic = "force-dynamic";
@@ -51,6 +55,15 @@ export async function GET(request: NextRequest) {
   const dossiersEfface = await effacerVieuxDossiers();
   const { error: erreurPurge } = await admin.rpc("purger_anciennes_donnees");
   if (erreurPurge) console.error("Effacement des anciennes données :", erreurPurge.message);
+  const ceJour = aujourdhui();
+  const limiteExamens = new Date(Date.parse(ceJour) - JOURS_CONSERVATION_EXAMEN * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const { error: erreurExamens } = await admin
+    .from("examens")
+    .delete()
+    .lt("date_examen", limiteExamens);
+  if (erreurExamens) console.error("Effacement des vieux examens :", erreurExamens.message);
 
   if (!notificationsReglees) {
     return NextResponse.json({ envoye: 0, dossiersEfface, raison: "Notifications pas encore réglées." });
@@ -63,7 +76,6 @@ export async function GET(request: NextRequest) {
 
   // Les phrases à envoyer, auto-école par auto-école.
   const parEcole = new Map<string, string[]>();
-  const ceJour = aujourdhui();
   for (const v of (data ?? []) as Voiture[]) {
     for (const e of ECHEANCES) {
       const date = v[e.colonne];
@@ -74,6 +86,29 @@ export async function GET(request: NextRequest) {
       phrases.push(`${e.nom} de la ${v.modele} : ${moment}.`);
       parEcole.set(v.auto_ecole_id, phrases);
     }
+  }
+
+  // Examens dans 7 jours ou demain : heures pas payées ou pas saisies sur ENPC.
+  const { data: examens } = await admin
+    .from("examens")
+    .select("auto_ecole_id, date_examen, eleve, heures_payees, heures_saisies")
+    .gte("date_examen", ceJour);
+  for (const e of (examens ?? []) as {
+    auto_ecole_id: string;
+    date_examen: string;
+    eleve: string;
+    heures_payees: boolean;
+    heures_saisies: boolean;
+  }[]) {
+    const jours = joursEntre(ceJour, e.date_examen);
+    if (jours !== 7 && jours !== 1) continue;
+    const manque = manques(e);
+    if (manque.length === 0) continue;
+    const phrases = parEcole.get(e.auto_ecole_id) ?? [];
+    phrases.push(
+      `Examen de ${e.eleve} ${jours === 1 ? "demain" : "dans 7 jours"} : ${manque.join(" et ")}.`,
+    );
+    parEcole.set(e.auto_ecole_id, phrases);
   }
 
   for (const [ecole, phrases] of parEcole) {
