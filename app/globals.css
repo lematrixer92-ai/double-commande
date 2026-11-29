@@ -421,6 +421,27 @@ a.bouton {
   flex: 1 1 140px;
 }
 
+/* QR code : toujours noir sur blanc (même en mode sombre) pour être lisible */
+.partage-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.partage-qr-image {
+  width: min(260px, 100%);
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--blanc);
+}
+
+.partage-qr-image svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .partage-lien {
   margin: 0;
   padding: 10px 12px;
@@ -1121,4 +1142,95 @@ a.bouton {
   align-items: center;
   gap: 8px;
   word-break: break-all;
+}
+
+/* Les dossiers des élèves : une carte par pièce demandée */
+.pieces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.piece {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  padding: 16px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+}
+
+.piece h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.piece .aide,
+.piece .ligne-detail {
+  margin: 0;
+}
+
+.piece-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.piece label.bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.piece label.bouton[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.etiquette-piece-manquante { border-color: var(--bordure); color: var(--texte-secondaire); }
+.etiquette-piece-envoyee { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.etiquette-piece-validee { background: var(--principale); border-color: var(--principale); color: var(--sur-principale); }
+.etiquette-piece-refusee { background: var(--erreur); border-color: var(--erreur); color: var(--blanc); }
+
+.piece-fichiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.piece-photo img {
+  display: block;
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--bordure);
+  background: var(--fond);
+}
+
+.page > .aide {
+  text-align: center;
+}
+
+.ligne-lien {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.liste-texte {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
 }

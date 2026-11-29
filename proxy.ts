@@ -8,7 +8,9 @@ import { NextResponse, type NextRequest } from "next/server";
      et qu'on demande une page réservée.
 */
 // (/api/rappels : le rappel quotidien de Vercel, protégé par CRON_SECRET)
-const PAGES_LIBRES = ["/", "/connexion", "/bienvenue", "/api/rappels"];
+// (/confidentialite : la page RGPD ; /dossier/... : le lien privé d'un élève, sans compte)
+const PAGES_LIBRES = ["/", "/connexion", "/bienvenue", "/api/rappels", "/confidentialite"];
+const DEBUTS_LIBRES = ["/dossier/"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -40,7 +42,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
 
   const chemin = request.nextUrl.pathname;
-  if (!data.user && !PAGES_LIBRES.includes(chemin)) {
+  const libre = PAGES_LIBRES.includes(chemin) || DEBUTS_LIBRES.some((d) => chemin.startsWith(d));
+  if (!data.user && !libre) {
     const connexion = request.nextUrl.clone();
     connexion.pathname = "/connexion";
     connexion.search = "";

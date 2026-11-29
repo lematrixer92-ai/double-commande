@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import MessageFormulaire from "@/components/MessageFormulaire";
 import { nouveauLien, supprimerMoniteur } from "./actions";
-import PartageLien from "./PartageLien";
+import PartageLien from "@/components/PartageLien";
 
 type Props = {
   id: string;
