@@ -121,7 +121,7 @@ export default function FormulaireDossier({ dossier }: { dossier?: Dossier }) {
       <MessageFormulaire etat={etat} />
       {etat.lien && (
         <>
-          <PartageLien lien={etat.lien} texte={texteLienEleve(etat.prenom)} aide={AIDE_LIEN_ELEVE} />
+          <PartageLien lien={etat.lien} texte={texteLienEleve(etat.prenom)} aide={AIDE_LIEN_ELEVE} sujet="Ton dossier pour le permis" />
           {etat.id && (
             <Link href={`/dossiers/${etat.id}`} className="lien-bouton">
               Voir le dossier

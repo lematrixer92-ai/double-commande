@@ -3,17 +3,21 @@
 import { useState } from "react";
 
 // Le lien à envoyer (au moniteur, ou à l'élève pour son dossier), avec
-// « Partager » (SMS, e-mail, WhatsApp...) et « Copier ».
+// « Partager » (SMS, WhatsApp...), « Envoyer par e-mail » et « Copier ».
+// L'e-mail s'ouvre dans la messagerie de la personne (Outlook, Gmail, Mail...),
+// déjà rempli : il ne reste qu'à mettre l'adresse et appuyer sur Envoyer.
 export default function PartageLien({
   lien,
   prenom,
   texte: texteDonne,
   aide,
+  sujet = "Double Commande",
 }: {
   lien: string;
   prenom?: string;
   texte?: string;
   aide?: string;
+  sujet?: string;
 }) {
   const [copie, setCopie] = useState(false);
   const texte =
@@ -46,6 +50,12 @@ export default function PartageLien({
             Envoyer le lien
           </button>
         )}
+        <a
+          className="bouton bouton-secondaire"
+          href={`mailto:?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(`${texte}\n\n${lien}`)}`}
+        >
+          Envoyer par e-mail
+        </a>
         <button className="bouton bouton-secondaire" type="button" onClick={copier}>
           {copie ? "Copié !" : "Copier le lien"}
         </button>

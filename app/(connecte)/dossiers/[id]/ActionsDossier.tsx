@@ -54,7 +54,7 @@ export default function ActionsDossier({ id, prenom }: { id: string; prenom: str
       <MessageFormulaire etat={etatSuppr} />
       <MessageFormulaire etat={etatLien} />
       {etatLien.lien && (
-        <PartageLien lien={etatLien.lien} texte={texteLienEleve(prenom)} aide={AIDE_LIEN_ELEVE} />
+        <PartageLien lien={etatLien.lien} texte={texteLienEleve(prenom)} aide={AIDE_LIEN_ELEVE} sujet="Ton dossier pour le permis" />
       )}
     </div>
   );
